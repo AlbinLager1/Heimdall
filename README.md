@@ -1,2 +1,137 @@
-# Heimdall
-A modular network traffic analysis and DNS anomaly detection script written in Python.
+# HEIMDALL
+
+### Modular Network Threat Detection System
+
+**Author:** Albin Lager  
+**Version:** 0.1.0 (MVP)  
+**Language:** Python  
+**Environment:** Kali Linux / VS Code  
+**Course:** Applied Scripting
+
+## Overview
+
+Heimdall is a modular network traffic analysis tool designed
+to support the detection of suspicious network activity.
+
+The long-term goal is to develop a Network Intrusion
+Detection System (NIDS) with an integrated DNS Anomaly
+Detector.
+
+The current MVP focuses on network statistics and
+statistical analysis of DNS queries.
+
+## Current Features
+
+- CSV-based network traffic analysis
+- Protocol distribution
+- Unique source and destination IP statistics
+- DNS query frequency analysis
+- Domain length analysis
+- Shannon entropy calculation
+- Reproducible synthetic test data
+- Terminal-based analysis report
+
+## Project Structure
+
+    Heimdall/
+    ├── main.py
+    ├── network_analyzer.py
+    ├── dns_analyzer.py
+    ├── generate_sample.py
+    ├── samples/
+    │   └── network_data.csv
+    ├── README.md
+    └── .gitignore
+
+## Architecture
+
+    Network Data (CSV)
+            |
+       CSV Parser
+            |
+      +-----+------+
+      |            |
+    Network       DNS
+    Analyzer      Analyzer
+      |            |
+      +-----+------+
+            |
+      Analysis Report
+
+## Installation
+
+    git clone https://github.com/AlbinLager1/Heimdall.git
+    cd Heimdall
+
+## Usage
+
+Run the analysis:
+
+    python3 main.py
+
+Generate a new synthetic dataset:
+
+    python3 generate_sample.py
+
+Note: The generator overwrites the existing sample CSV file.
+
+## Test Data
+
+The included dataset contains 1,000 synthetic network
+records.
+
+| Protocol | Records |
+|----------|---------|
+| TCP      | 450     |
+| DNS      | 300     |
+| UDP      | 200     |
+| ICMP     | 50      |
+| Total    | 1000    |
+
+All IP addresses and domain names are intended for
+documentation and testing.
+
+No real network traffic or personal information is included.
+
+## Current Limitations
+
+- Only CSV input is supported.
+- No live network monitoring.
+- No PCAP support.
+- Statistical analysis does not yet classify threats.
+- Input validation and error handling are limited.
+- The current dataset represents simplified network traffic.
+
+## Roadmap
+
+- [x] Modular project structure
+- [x] CSV data parser
+- [x] Network traffic statistics
+- [x] DNS query analysis
+- [x] Shannon entropy
+- [x] Synthetic data generator
+- [ ] DNS anomaly classification
+- [ ] Network intrusion detection rules
+- [ ] Configurable detection settings
+- [ ] PCAP support
+- [ ] JSON report export
+- [ ] Automated testing
+
+## Peer Review
+
+Feedback is welcome through GitHub Issues.
+
+Please include:
+
+- Description of the issue
+- Steps to reproduce
+- Expected behaviour
+- Actual behaviour
+- Suggested improvement (optional)
+
+## Disclaimer
+
+Heimdall is an educational cybersecurity project under
+active development. It is not intended to replace
+production-grade intrusion detection systems.
+
