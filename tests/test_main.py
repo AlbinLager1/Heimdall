@@ -30,6 +30,69 @@ class MainInputFileTests(unittest.TestCase):
         analyze_network.assert_not_called()
         analyze_dns.assert_not_called()
 
+    def _assert_input_rejected(self, csv_content):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            sample_dir = Path(temp_dir) / "samples"
+            sample_dir.mkdir()
+            (sample_dir / "network_data.csv").write_text(
+                csv_content,
+                encoding="utf-8",
+            )
+
+            with patch.object(main, "__file__", str(Path(temp_dir) / "main.py")):
+                stdout = io.StringIO()
+                stderr = io.StringIO()
+                with (
+                    patch.object(main, "analyze_network") as analyze_network,
+                    patch.object(main, "analyze_dns") as analyze_dns,
+                    redirect_stdout(stdout),
+                    redirect_stderr(stderr),
+                ):
+                    exit_code = main.main()
+
+        self.assertEqual(exit_code, 1)
+        self.assertIn(
+            "Input file: samples/network_data.csv contains no packet records",
+            stderr.getvalue(),
+        )
+        self.assertNotIn("Traceback", stderr.getvalue())
+        self.assertNotIn("[+] Analysis complete.", stdout.getvalue())
+        analyze_network.assert_not_called()
+        analyze_dns.assert_not_called()
+
+    def test_empty_input_file_is_rejected(self):
+        self._assert_input_rejected("")
+
+    def test_blank_line_only_input_file_is_rejected(self):
+        self._assert_input_rejected("\n\n")
+
+    def test_single_line_whitespace_only_input_file_is_rejected(self):
+        self._assert_input_rejected("   \n")
+
+    def test_multiple_space_only_lines_are_rejected(self):
+        self._assert_input_rejected("   \n   \n   \n")
+
+    def test_multiple_tab_and_mixed_whitespace_lines_are_rejected(self):
+        self._assert_input_rejected("\t\t\r\n \t \r\n\t \n")
+
+    def test_header_only_input_file_is_rejected(self):
+        self._assert_input_rejected(
+            "timestamp,src_ip,dst_ip,protocol,dst_port,dns_query\n"
+        )
+
+    def test_loader_preserves_malformed_non_whitespace_row(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "network_data.csv"
+            path.write_text(
+                "timestamp,src_ip,dst_ip,protocol,dst_port,dns_query\n"
+                "malformed-row\n",
+                encoding="utf-8",
+            )
+
+            packets = main.load_data(path)
+
+        self.assertEqual(len(packets), 1)
+
     def test_existing_input_file_still_analyzes(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             sample_dir = Path(temp_dir) / "samples"

@@ -12,6 +12,10 @@ INPUT_FILE = "samples/network_data.csv"
 
 def load_data(filename):
     with open(filename, "r", encoding="utf-8") as file:
+        if not any(line.strip() for line in file):
+            return []
+
+        file.seek(0)
         return list(csv.DictReader(file))
 
 
@@ -27,6 +31,13 @@ def main():
         packets = load_data(filename)
     except FileNotFoundError:
         print(f"Input file: {INPUT_FILE} not found", file=sys.stderr)
+        return 1
+
+    if not packets:
+        print(
+            f"Input file: {INPUT_FILE} contains no packet records",
+            file=sys.stderr,
+        )
         return 1
 
     network = analyze_network(packets)
