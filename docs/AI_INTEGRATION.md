@@ -1,0 +1,157 @@
+# AI Integration – Heimdall
+
+**Author:** Albin Lager  
+**Course:** Applied Script  
+**AI tool:** OpenCode v2.6.7  
+**Model:** DeepSeek V4.1 Flash 1214 Free  
+**Environment:** Kali Linux (VirtualBox)
+
+## 1. Purpose
+
+AI is integrated into the development workflow of Heimdall to support:
+
+- GitHub issue analysis.
+- Controlled code implementation.
+- Security reviews.
+- Regression test development.
+- Identification of potential weaknesses.
+- Technical documentation.
+
+AI acts as a development assistant rather than an autonomous decision-maker. The developer remains responsible for reviewing, approving, testing, and publishing changes.
+
+## 2. Security Architecture
+
+The AI agent operates under a dedicated Linux user account with a separate project workspace.
+
+The environment is designed around the following security principles:
+
+- Least Privilege.
+- Separation of Privileges.
+- Defense in Depth.
+- Human-in-the-Loop.
+
+### Security Controls
+
+| Control | Purpose |
+|---|---|
+| Dedicated Linux user | Separates the AI agent from the primary development account |
+| Separate repository clone | Protects the primary development workspace |
+| Restricted filesystem access | Prevents access to protected user files |
+| Restricted shell execution | Prevents autonomous command execution through the shell tool |
+| Controlled file editing | Requires human approval for code changes |
+| No GitHub credentials provided to the agent | Limits authenticated repository operations |
+| Protected main branch | Requires changes to follow the pull request workflow |
+| Squash merging | Maintains a clean and linear main branch history |
+| Human code review | Ensures AI-generated changes are reviewed before publication |
+
+## 3. Agent Configuration
+
+The AI development environment uses the following configuration files:
+
+- `AGENTS.md` – Operational instructions and security restrictions.
+- `VISION.md` – Project objectives, scope, and development roadmap.
+- `opencode.json` – Tool permissions and access restrictions.
+- `.opencode/skills/` – Specialized Agent Skills.
+
+Project instructions guide agent behavior, while operating system permissions and tool restrictions provide additional technical enforcement.
+
+## 4. Agent Skills
+
+Three specialized Agent Skills were developed for Heimdall.
+
+| Skill | Responsibility |
+|---|---|
+| issue-analysis | Identify root causes and propose minimal, safe fixes |
+| security-review | Identify security weaknesses and recommend mitigations |
+| test-validation | Design reproducible tests and evaluate test coverage |
+
+All three skills were successfully loaded through OpenCode's skill tool.
+
+## 5. AI-Assisted Development Workflow
+
+1. Identify a problem or GitHub issue.
+2. Allow the AI agent to perform read-only analysis.
+3. Review the proposed solution.
+4. Approve a limited implementation.
+5. Review the resulting code changes.
+6. Manually execute regression tests.
+7. Perform a security review.
+8. Transfer approved changes to the primary development workspace.
+9. Commit and submit a pull request.
+10. Review and merge approved changes.
+
+The AI agent is not authorized to independently commit, push, or merge changes.
+
+## 6. Practical Implementation – GitHub Issue #2
+
+### Problem
+
+Heimdall terminated with an unhandled FileNotFoundError when the input CSV file was missing.
+
+### AI Contribution
+
+The AI agent:
+
+- Identified the root cause.
+- Proposed a minimal solution.
+- Implemented the approved exception handling.
+- Added two automated regression tests.
+- Performed a static security review.
+
+### Implemented Solution
+
+- Catch FileNotFoundError.
+- Print a clear error message to stderr.
+- Return exit code 1 when the input file is missing.
+- Return exit code 0 after successful analysis.
+- Preserve the existing network and DNS analysis logic.
+
+### Verified Test Results
+
+| Test | Result |
+|---|---|
+| Existing input file | PASS |
+| Missing input file | PASS |
+
+Both automated regression tests were manually executed and verified by the developer.
+
+## 7. Permission Validation
+
+Controlled permission tests were performed to evaluate the agent's restrictions.
+
+The tests demonstrated:
+
+- Denied access to protected directories belonging to the primary Linux user.
+- Restricted access to shell execution tools.
+- Read-only project analysis.
+- Human-controlled file creation and editing.
+- Successful loading of specialized Agent Skills.
+
+These tests demonstrate specific security controls but do not constitute a complete security audit or guarantee of isolation.
+
+## 8. Security Review
+
+The AI-assisted static security review identified six improvement areas:
+
+- Unbounded CSV ingestion.
+- Missing CSV input validation.
+- Unsafe handling of untrusted terminal output.
+- Incomplete exception handling.
+- Potential exposure of sensitive network telemetry.
+- Limitations in DNS anomaly detection.
+
+These findings will guide future development.
+
+## 9. Limitations
+
+AI-generated code and security recommendations may contain errors or incomplete assumptions.
+
+All AI-generated changes must therefore be independently reviewed and tested.
+
+The current AI integration supports the development process. AI is not currently part of Heimdall's runtime network traffic analysis or threat detection engine.
+
+Only synthetic or explicitly authorized network data should be used.
+
+## 10. Conclusion
+
+The AI integration demonstrates how AI-assisted development can be combined with cybersecurity principles, controlled permissions, human oversight, automated testing, and structured Git workflows.
