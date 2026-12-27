@@ -1,9 +1,13 @@
 
 import csv
+import sys
 from pathlib import Path
 
 from network_analyzer import analyze_network
 from dns_analyzer import analyze_dns
+
+
+INPUT_FILE = "samples/network_data.csv"
 
 
 def load_data(filename):
@@ -17,8 +21,13 @@ def main():
     print("Network Threat Detection System")
     print("=" * 45)
 
-    filename = Path(__file__).parent / "samples/network_data.csv"
-    packets = load_data(filename)
+    filename = Path(__file__).parent / INPUT_FILE
+
+    try:
+        packets = load_data(filename)
+    except FileNotFoundError:
+        print(f"Input file: {INPUT_FILE} not found", file=sys.stderr)
+        return 1
 
     network = analyze_network(packets)
     dns = analyze_dns(packets)
@@ -55,7 +64,8 @@ def main():
 
 
     print("\n[+] Analysis complete.")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
