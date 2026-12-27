@@ -1,6 +1,8 @@
 
 from collections import Counter
 
+from normalization import normalize_protocol
+
 
 def analyze_network(packets):
     protocol_counts = Counter()
@@ -8,7 +10,7 @@ def analyze_network(packets):
     destination_ips = set()
 
     for packet in packets:
-        protocol = packet["protocol"]
+        protocol = normalize_protocol(packet["protocol"])
 
         protocol_counts[protocol] += 1
         source_ips.add(packet["src_ip"])

@@ -4,6 +4,8 @@ import math
 from collections import Counter
 from statistics import mean
 
+from normalization import normalize_domain, normalize_protocol
+
 
 def calculate_entropy(text):
     if not text:
@@ -23,8 +25,15 @@ def analyze_dns(packets):
     queries = []
 
     for packet in packets:
-        if packet["protocol"] == "DNS":
-            domain = packet["dns_query"].strip().lower()
+        protocol = normalize_protocol(packet["protocol"])
+
+        if protocol == "DNS":
+            raw_domain = packet["dns_query"]
+
+            if not isinstance(raw_domain, str):
+                continue
+
+            domain = normalize_domain(raw_domain)
 
             if domain:
                 queries.append(domain)
