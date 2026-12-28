@@ -144,6 +144,24 @@ Detection rules and thresholds are documented in
 Risk classification and alert prioritization are documented in
 `docs/RISK_CLASSIFICATION.md`.
 
+## Automated Security Checks
+
+Pull requests targeting `main` run an automated GitHub Actions security
+pipeline with four independent jobs:
+
+- Bandit Python static security analysis.
+- Gitleaks repository history secret scanning.
+- Semgrep Community Edition static analysis.
+- Existing unittest regression suite.
+
+The workflow uses read-only repository permissions, no repository secrets,
+pinned tool versions, and immutable commit SHA pins for external actions.
+Successful checks do not enforce merge restrictions without repository rules
+or branch protection.
+
+See `docs/CI_SECURITY.md` for scan scope, version pins, verification
+procedures, the controlled failure demonstration, and limitations.
+
 ## Test Data
 
 The included dataset contains 1,000 synthetic network
