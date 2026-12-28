@@ -28,6 +28,7 @@ statistical analysis of DNS queries.
 - DNS query frequency analysis
 - Domain length analysis
 - Shannon entropy calculation
+- Rule-based DNS anomaly indicators with explanations
 - Reproducible synthetic test data
 - Terminal-based analysis report
 
@@ -37,7 +38,11 @@ statistical analysis of DNS queries.
     ├── main.py
     ├── network_analyzer.py
     ├── dns_analyzer.py
+    ├── dns_anomaly_detector.py
     ├── generate_sample.py
+    ├── docs/
+    │   └── DNS_DETECTION_RULES.md
+    ├── tests/
     ├── samples/
     │   └── network_data.csv
     ├── README.md
@@ -73,7 +78,14 @@ Generate a new synthetic dataset:
 
     python3 generate_sample.py
 
+Run automated tests:
+
+    python3 -m unittest discover -s tests -v
+
 Note: The generator overwrites the existing sample CSV file.
+
+Detection rules and thresholds are documented in
+`docs/DNS_DETECTION_RULES.md`.
 
 ## Test Data
 
