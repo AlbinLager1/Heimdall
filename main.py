@@ -7,6 +7,7 @@ from pathlib import Path
 from network_analyzer import analyze_network
 from dns_analyzer import analyze_dns
 from dns_anomaly_detector import detect_dns_anomalies
+from risk_classifier import SEVERITY_LEVELS, classify_dns_risk
 
 
 INPUT_FILE = "samples/network_data.csv"
@@ -66,6 +67,16 @@ def main():
     dns = analyze_dns(packets)
     anomalies = detect_dns_anomalies(dns["domain_statistics"])
 
+    try:
+        security_alerts = classify_dns_risk(anomalies["anomalies"])
+    except (TypeError, ValueError) as error:
+        print(
+            "Security classification failed: "
+            f"{escape_terminal_text(error)}",
+            file=sys.stderr,
+        )
+        return 1
+
     print("\n[ NETWORK ANALYSIS ]")
     print(f"Total packets: {network['total_packets']}")
     print(f"Unique sources: {network['unique_sources']}")
@@ -110,6 +121,38 @@ def main():
                     f"    - {escape_terminal_text(reason['rule'])}: "
                     f"{escape_terminal_text(reason['message'])}"
                 )
+
+    print("\n[ SECURITY ALERTS ]")
+    if not security_alerts["alerts"]:
+        print("No security alerts generated.")
+    else:
+        for alert in security_alerts["alerts"]:
+            print(
+                f"  [{alert['severity']}] "
+                f"{escape_terminal_text(alert['domain'])} "
+                f"(risk score: {alert['risk_score']}/100, heuristic)"
+            )
+            rules = ", ".join(
+                escape_terminal_text(rule)
+                for rule in alert["contributing_rules"]
+            )
+            print(f"    Contributing rules: {rules}")
+            for reason in alert["reasons"]:
+                print(
+                    f"    - {escape_terminal_text(reason['rule'])}: "
+                    f"{escape_terminal_text(reason['message'])}"
+                )
+            print(
+                "    Recommendation: "
+                f"{escape_terminal_text(alert['recommendation'])}"
+            )
+
+    print("\nSecurity alert summary:")
+    for severity in SEVERITY_LEVELS:
+        print(
+            f"  {severity}: "
+            f"{security_alerts['severity_counts'][severity]}"
+        )
 
 
     print("\n[+] Analysis complete.")
