@@ -37,6 +37,8 @@ statistical analysis of DNS queries.
 
     Heimdall/
     ├── main.py
+    ├── environment_validator.py
+    ├── normalization.py
     ├── network_analyzer.py
     ├── dns_analyzer.py
     ├── dns_anomaly_detector.py
@@ -51,8 +53,53 @@ statistical analysis of DNS queries.
     ├── README.md
     └── .gitignore
 
+## System Requirements
+
+- Python 3.11 or newer.
+- The required project modules `network_analyzer`, `dns_analyzer`,
+  `dns_anomaly_detector`, and `risk_classifier` must be present and
+  provide the expected interfaces.
+- A readable, UTF-8 encoded regular CSV input file at
+  `samples/network_data.csv`, resolved relative to `main.py`.
+- No third-party Python packages and no external dependencies.
+- No root or administrator privileges.
+- No network-access requirement and no system setting changes.
+
+Startup validates the Python version, imports and validates the
+required project modules and interfaces, and checks the input path.
+Input checks reduce blocking risks from special files, but a
+time-of-check/time-of-use race between the preliminary path check and
+opening the file cannot be eliminated completely. The opened file is
+checked again with `fstat()`. Symbolic links to readable regular files
+are accepted.
+
+`main.py` resolves the input relative to its own location, so it can
+be launched from any working directory.
+
+## Exit Codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Analysis completed successfully. |
+| 1 | Input was missing, unreadable, not a regular file, invalid UTF-8, or empty; or a handled analysis failure occurred. |
+| 2 | Startup validation failed because of an unsupported Python version, a missing or invalid project module/interface, or a missing `environment_validator.py`. |
+
+Startup and input error messages are written to standard error.
+Terminal control characters in error output are escaped.
+
+Handled failures cover the specific environment and input conditions
+listed above. Unexpected programming defects are not broadly caught
+and may still produce a traceback. CSV schema validation, malformed
+CSV handling, and all unexpected analysis failures are not covered by
+this startup validation.
+
 ## Architecture
 
+    Startup Validation
+    (Python version, modules, interfaces)
+            |
+    Input File Checks
+            |
     Network Data (CSV)
             |
        CSV Parser

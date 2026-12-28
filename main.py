@@ -1,16 +1,55 @@
 
 import csv
+import os
+import stat
 import sys
 import unicodedata
 from pathlib import Path
 
-from network_analyzer import analyze_network
-from dns_analyzer import analyze_dns
-from dns_anomaly_detector import detect_dns_anomalies
-from risk_classifier import SEVERITY_LEVELS, classify_dns_risk
+try:
+    from environment_validator import (
+        EnvironmentValidationError,
+        load_required_modules,
+        validate_python_version,
+    )
+except ModuleNotFoundError as error:
+    if error.name != "environment_validator":
+        raise
+    _ENVIRONMENT_VALIDATOR_ERROR = (
+        "Startup validation failed: required file 'environment_validator.py' "
+        "is missing. Verify that the complete Heimdall project is present."
+    )
+else:
+    _ENVIRONMENT_VALIDATOR_ERROR = None
 
 
 INPUT_FILE = "samples/network_data.csv"
+
+
+class InputFileError(Exception):
+    """Raised when the input path is not a regular file."""
+
+
+def analyze_network(*args, **kwargs):
+    from network_analyzer import analyze_network as implementation
+    return implementation(*args, **kwargs)
+
+
+def analyze_dns(*args, **kwargs):
+    from dns_analyzer import analyze_dns as implementation
+    return implementation(*args, **kwargs)
+
+
+def detect_dns_anomalies(*args, **kwargs):
+    from dns_anomaly_detector import (
+        detect_dns_anomalies as implementation,
+    )
+    return implementation(*args, **kwargs)
+
+
+def classify_dns_risk(*args, **kwargs):
+    from risk_classifier import classify_dns_risk as implementation
+    return implementation(*args, **kwargs)
 
 
 def escape_terminal_text(value):
@@ -33,8 +72,28 @@ def escape_terminal_text(value):
     return "".join(escaped)
 
 
+def _report_input_error(message):
+    text = f"Input file: {INPUT_FILE} {message}"
+    print(escape_terminal_text(text), file=sys.stderr)
+    return 1
+
+
+def _ensure_regular_input_path(filename):
+    path_mode = os.stat(filename).st_mode
+    if stat.S_ISDIR(path_mode):
+        raise IsADirectoryError
+    if not stat.S_ISREG(path_mode):
+        raise InputFileError("Input path is not a regular file")
+
+
 def load_data(filename):
+    _ensure_regular_input_path(filename)
+
     with open(filename, "r", encoding="utf-8") as file:
+        file_mode = os.fstat(file.fileno()).st_mode
+        if not stat.S_ISREG(file_mode):
+            raise InputFileError("Input is not a regular file")
+
         if not any(line.strip() for line in file):
             return []
 
@@ -43,25 +102,59 @@ def load_data(filename):
 
 
 def main():
-    print("=" * 45)
-    print("HEIMDALL v0.1")
-    print("Network Threat Detection System")
-    print("=" * 45)
+    if _ENVIRONMENT_VALIDATOR_ERROR is not None:
+        print(
+            escape_terminal_text(_ENVIRONMENT_VALIDATOR_ERROR),
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        validate_python_version()
+        required_modules = load_required_modules()
+    except EnvironmentValidationError as error:
+        message = f"Startup validation failed: {error}"
+        print(escape_terminal_text(message), file=sys.stderr)
+        return 2
 
     filename = Path(__file__).parent / INPUT_FILE
 
     try:
         packets = load_data(filename)
     except FileNotFoundError:
-        print(f"Input file: {INPUT_FILE} not found", file=sys.stderr)
-        return 1
+        return _report_input_error("not found")
+    except IsADirectoryError:
+        return _report_input_error("is a directory, not a regular file")
+    except PermissionError:
+        return _report_input_error(
+            "is not readable; check the file permissions"
+        )
+    except InputFileError:
+        return _report_input_error(
+            "is not a regular file; provide a readable regular file"
+        )
+    except UnicodeDecodeError:
+        return _report_input_error(
+            "is not valid UTF-8 text; provide a UTF-8 encoded CSV file"
+        )
+    except OSError as error:
+        errno_detail = (
+            f" (errno {error.errno})"
+            if error.errno is not None
+            else ""
+        )
+        return _report_input_error(
+            "could not be read; check that it is a readable regular file"
+            f"{errno_detail}"
+        )
 
     if not packets:
-        print(
-            f"Input file: {INPUT_FILE} contains no packet records",
-            file=sys.stderr,
-        )
-        return 1
+        return _report_input_error("contains no packet records")
+
+    print("=" * 45)
+    print("HEIMDALL v0.1")
+    print("Network Threat Detection System")
+    print("=" * 45)
 
     network = analyze_network(packets)
     dns = analyze_dns(packets)
@@ -148,7 +241,7 @@ def main():
             )
 
     print("\nSecurity alert summary:")
-    for severity in SEVERITY_LEVELS:
+    for severity in required_modules["risk_classifier"].SEVERITY_LEVELS:
         print(
             f"  {severity}: "
             f"{security_alerts['severity_counts'][severity]}"
