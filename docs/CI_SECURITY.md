@@ -103,11 +103,11 @@ repository history and does not use the Bandit/Semgrep exclusions.
 - Runs the default Bandit checks over in-scope Python files.
 - Reports findings in text format.
 - Exits nonzero when findings are reported, failing the `bandit` job.
-- Potential baseline note: `generate_sample.py` intentionally uses `random`
-  for synthetic data generation and may trigger Bandit's low-severity B311
-  check. This is not suppressed. Any baseline findings must be reviewed and
-  resolved through an approved change or an explicitly documented policy
-  decision before relying on the check as green.
+- Accepted exception: `generate_sample.py` uses `random` only to generate
+  synthetic sample data. The five verified B311 findings are narrowly
+  accepted and annotated with inline `# nosec B311` comments under the
+  approved risk acceptance in Section 6. No other B311 findings are
+  suppressed.
 
 ### Gitleaks
 
@@ -146,15 +146,108 @@ engines and rule sets differ:
 
 Overlap is retained intentionally for complementary coverage. Duplicate or
 overlapping findings must be reviewed on their merits; they are not silenced
-with inline suppression comments or disabled checks.
+with inline suppression comments or disabled checks. The only inline
+suppression is the five documented Bandit B311 annotations in Section 6;
+Semgrep checks are not suppressed.
 
-## 6. Non-suppression policy
+## 6. Accepted Bandit B311 risk (Issue #18)
+
+### 6.1 First CI run on PR #19
+
+The first GitHub Actions run on PR #19 produced:
+
+| Check | Result |
+|---|---|
+| Bandit | FAILED |
+| Gitleaks | PASSED |
+| Semgrep | PASSED |
+| Regression tests | PASSED |
+
+The human-verified Bandit report recorded:
+
+- Total lines of code scanned: 738
+- Total findings: 5
+- Low severity: 5
+- Medium severity: 0
+- High severity: 0
+- High confidence: 5
+- Skipped files: 0
+- Previously suppressed findings: 0
+- Exit code: 1
+
+All five findings were B311 ("Probable insecure usage of random") in
+`generate_sample.py`, on lines 45, 46, 52, 55, and 60. B311 warns that the
+`random` module is not suitable for cryptographic use. The review confirmed
+that all five uses generate synthetic network sample data only and are not
+used for secrets, credentials, tokens, keys, session identifiers, nonces, or
+security decisions.
+
+### 6.2 Accepted findings
+
+| Line | Expression | Accepted use |
+|---:|---|---|
+| 45 | `random.randint(10, 30)` | Synthetic source IP in `192.0.2.10`–`192.0.2.30`, within the RFC 5737 TEST-NET-1 documentation range |
+| 46 | `random.randint(10, 20)` | Synthetic destination IP in `198.51.100.10`–`198.51.100.20`, within the RFC 5737 TEST-NET-2 documentation range |
+| 52 | `random.choice([80, 443, 22, 25])` | Synthetic TCP destination port selection |
+| 55 | `random.choice([123, 161, 500])` | Synthetic UDP destination port selection |
+| 60 | `random.choice(DOMAINS)` | Synthetic DNS query name selected from the fixed `DOMAINS` list |
+
+`DOMAINS` contains ten names: five subdomains of `example.com` (`www`,
+`mail`, `shop`, `api`, `test`), three subdomains of `example.org` (`login`,
+`files`, `internal`), and two subdomains of `example.net` (`updates`,
+`cloud`). These use the reserved documentation domains `example.com`,
+`example.net`, and `example.org` under RFC 2606. None is under the reserved
+`.example` TLD.
+
+Each accepted finding is annotated inline with `# nosec B311` on the reported
+line. The annotations are limited to B311, are not bare `# nosec`, and do not
+apply to any other line, file, or check.
+
+### 6.3 Why cryptographic randomness is not required
+
+- The generator produces synthetic input for `samples/network_data.csv` used
+  for demonstration and testing. The values do not protect anything and have
+  no security consequences.
+- IP addresses use RFC 5737 documentation ranges, and DNS names use RFC 2606
+  reserved documentation domains, so the output is not real network
+  telemetry.
+- `random.seed(42)` at line 9 and `random.shuffle(protocols)` at line 37 are
+  unchanged. Deterministic reproducibility is required so the committed
+  sample dataset remains stable; replacing `random` with `secrets` would make
+  the output non-deterministic without providing any security benefit.
+
+### 6.4 Scope and safeguards
+
+- Exactly five inline `# nosec B311` annotations were approved.
+- B311 is not disabled globally, and `generate_sample.py` is not excluded
+  from Bandit or Semgrep.
+- No workflow setting, severity threshold, or test exclusion changed.
+- All other current and future Bandit findings remain unsuppressed. Any
+  additional use of `random` in this file or elsewhere will still be reported
+  and must be reviewed.
+- The acceptance must be revisited if `generate_sample.py` is ever used to
+  generate security-sensitive values or real production data.
+
+### 6.5 Limitations
+
+- Inline `# nosec B311` suppresses the finding on the annotated line only.
+  Bandit will no longer report B311 on those exact lines, so code review must
+  ensure future edits to these expressions do not introduce security-sensitive
+  randomness.
+- The annotations are comments and do not change runtime behavior or provide
+  runtime protection.
+
+## 7. Non-suppression policy
 
 Findings are not silently suppressed.
 
 - No `continue-on-error`.
 - No `|| true` or swallowed exit codes.
-- No inline `# nosec` suppressions.
+- No blanket inline `# nosec` suppressions.
+- Inline `# nosec` annotations are permitted only for an explicit,
+  human-approved, documented risk acceptance scoped to a specific test ID
+  and line, such as the five B311 annotations in Section 6. Bare `# nosec`
+  annotations and suppression of unrelated findings are not permitted.
 - No severity threshold that hides lower-severity findings.
 - No production files excluded to hide findings.
 
@@ -163,7 +256,7 @@ Section 3. If a finding is a false positive or an accepted risk, the developer
 must review it explicitly and document the decision through an approved
 change rather than silently ignoring it.
 
-## 7. Merge restrictions
+## 8. Merge restrictions
 
 Successful CI checks do not by themselves prevent merging. To enforce the
 pipeline, repository rules or branch protection must be configured by the
@@ -171,7 +264,7 @@ human maintainer to require the relevant `security.yml` jobs as status checks
 on pull requests targeting `main`. The workflow does not and cannot change
 repository settings.
 
-## 8. Controlled failure demonstration
+## 9. Controlled failure demonstration
 
 The human developer manages this demonstration separately. Do not create the
 temporary fixture as part of routine changes.
@@ -207,7 +300,7 @@ Procedure:
 The fixture contains no credentials, malware, or dangerous functionality and
 is never executed by the tests.
 
-## 9. Manual verification procedure
+## 10. Manual verification procedure
 
 These steps are performed by the human developer; AI must not claim they
 have been run until the human verifies them.
@@ -225,16 +318,18 @@ have been run until the human verifies them.
    Confirm all 123 existing tests pass.
 
 4. Run Bandit and Semgrep locally with the workflow's options and review any
-   baseline findings. Do not suppress findings to make the checks pass.
+   findings. Do not suppress findings to make the checks pass except through
+   the approved, documented risk acceptance in Section 6. Confirm that Bandit
+   still scans `generate_sample.py` and reports no unsuppressed findings.
 5. Open a pull request targeting `main` and confirm the workflow triggers,
    all four jobs appear, permissions are read-only, and no secrets are
    referenced.
 6. Verify the implementation PR results and, after baseline is understood,
-   perform the controlled failure demonstration in Section 8.
+   perform the controlled failure demonstration in Section 9.
 7. Optionally configure repository rules or branch protection to require the
    workflow checks before merge.
 
-## 10. Private repository compatibility
+## 11. Private repository compatibility
 
 - Bandit, Semgrep Community Edition CLI, and Gitleaks CLI are open-source
   tools that do not require paid licenses, external accounts, API tokens, or
@@ -251,10 +346,13 @@ have been run until the human verifies them.
 - Semgrep downloads the `p/python` rule pack from the public Semgrep registry;
   this is an external network dependency, not an account or paid service.
 
-## 11. Known limitations
+## 12. Known limitations
 
 - Static analysis and secret scanning can produce false positives and false
   negatives; CI success is not proof that a change is secure.
+- The five accepted B311 findings in `generate_sample.py` are suppressed on
+  those exact lines; future edits to those expressions require manual review
+  for any change in risk.
 - Bandit and Semgrep exclude `tests/` as documented above; Gitleaks still
   scans all repository files and history.
 - Semgrep's `p/python` rule pack is fetched from the public registry and is

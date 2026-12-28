@@ -42,22 +42,22 @@ def generate_data():
 
         timestamp = start_time + timedelta(seconds=i)
 
-        src_ip = f"192.0.2.{random.randint(10, 30)}"
-        dst_ip = f"198.51.100.{random.randint(10, 20)}"
+        src_ip = f"192.0.2.{random.randint(10, 30)}"  # nosec B311
+        dst_ip = f"198.51.100.{random.randint(10, 20)}"  # nosec B311
 
         dst_port = ""
         dns_query = ""
 
         if protocol == "TCP":
-            dst_port = random.choice([80, 443, 22, 25])
+            dst_port = random.choice([80, 443, 22, 25])  # nosec B311
 
         elif protocol == "UDP":
-            dst_port = random.choice([123, 161, 500])
+            dst_port = random.choice([123, 161, 500])  # nosec B311
 
         elif protocol == "DNS":
             dst_port = 53
             dst_ip = "192.0.2.53"
-            dns_query = random.choice(DOMAINS)
+            dns_query = random.choice(DOMAINS)  # nosec B311
 
         packets.append({
             "timestamp": timestamp.isoformat(),
