@@ -1,13 +1,35 @@
 
 import csv
 import sys
+import unicodedata
 from pathlib import Path
 
 from network_analyzer import analyze_network
 from dns_analyzer import analyze_dns
+from dns_anomaly_detector import detect_dns_anomalies
 
 
 INPUT_FILE = "samples/network_data.csv"
+
+
+def escape_terminal_text(value):
+    """Escape control and formatting characters for safe terminal display."""
+    text = value if isinstance(value, str) else str(value)
+    escaped = []
+
+    for character in text:
+        if unicodedata.category(character) in {"Cc", "Cf", "Cs", "Zl", "Zp"}:
+            code_point = ord(character)
+            if code_point <= 0xFF:
+                escaped.append(f"\\x{code_point:02x}")
+            elif code_point <= 0xFFFF:
+                escaped.append(f"\\u{code_point:04x}")
+            else:
+                escaped.append(f"\\U{code_point:08x}")
+        else:
+            escaped.append(character)
+
+    return "".join(escaped)
 
 
 def load_data(filename):
@@ -42,6 +64,7 @@ def main():
 
     network = analyze_network(packets)
     dns = analyze_dns(packets)
+    anomalies = detect_dns_anomalies(dns["domain_statistics"])
 
     print("\n[ NETWORK ANALYSIS ]")
     print(f"Total packets: {network['total_packets']}")
@@ -66,12 +89,27 @@ def main():
     print("-" * 60)
 
     for domain in dns["domain_statistics"]:
+        display_domain = escape_terminal_text(domain["domain"])
         print(
-            f"{domain['domain']:<30} "
+            f"{display_domain:<30} "
             f"{domain['length']:>7} "
             f"{domain['entropy']:>9.2f} "
             f"{domain['query_count']:>9}"
         )
+
+    print("\n[ DNS ANOMALY DETECTION ]")
+    if not anomalies["anomalies"]:
+        print("No DNS anomalies detected.")
+    else:
+        print(f"Flagged domains: {anomalies['flagged_domain_count']}")
+        print(f"Triggered rules: {anomalies['total_anomalies']}")
+        for finding in anomalies["anomalies"]:
+            print(f"  {escape_terminal_text(finding['domain'])}")
+            for reason in finding["reasons"]:
+                print(
+                    f"    - {escape_terminal_text(reason['rule'])}: "
+                    f"{escape_terminal_text(reason['message'])}"
+                )
 
 
     print("\n[+] Analysis complete.")
