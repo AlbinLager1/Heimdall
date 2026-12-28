@@ -3,6 +3,7 @@ import csv
 import sys
 import unicodedata
 from pathlib import Path
+import argparse
 
 from network_analyzer import analyze_network
 from dns_analyzer import analyze_dns
@@ -40,6 +41,22 @@ def load_data(filename):
 
         file.seek(0)
         return list(csv.DictReader(file))
+
+def parse_arguments():
+    """ Function to read command-line flags."""
+    parser = argparse.ArgumentParser ( 
+    description = "Heimdall analyzes network traffic and DNS queries from CSV file."
+    )
+    parser.add_argument(
+    "--version",
+    action="version",
+    version="Heimdall 0.1.0",
+    help="show the version and exit",
+    )
+    return parser.parse_args()
+
+
+
 
 
 def main():
@@ -160,4 +177,9 @@ def main():
 
 
 if __name__ == "__main__":
+    parse_arguments()
     raise SystemExit(main())
+
+
+
+
