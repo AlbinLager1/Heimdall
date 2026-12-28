@@ -29,6 +29,7 @@ statistical analysis of DNS queries.
 - Domain length analysis
 - Shannon entropy calculation
 - Rule-based DNS anomaly indicators with explanations
+- Heuristic DNS risk scoring and prioritized security alerts
 - Reproducible synthetic test data
 - Terminal-based analysis report
 
@@ -39,9 +40,11 @@ statistical analysis of DNS queries.
     ├── network_analyzer.py
     ├── dns_analyzer.py
     ├── dns_anomaly_detector.py
+    ├── risk_classifier.py
     ├── generate_sample.py
     ├── docs/
-    │   └── DNS_DETECTION_RULES.md
+    │   ├── DNS_DETECTION_RULES.md
+    │   └── RISK_CLASSIFICATION.md
     ├── tests/
     ├── samples/
     │   └── network_data.csv
@@ -58,6 +61,11 @@ statistical analysis of DNS queries.
       |            |
     Network       DNS
     Analyzer      Analyzer
+      |            |
+      |     DNS Anomaly
+      |      Detector
+      |            |
+      |      Risk Classifier
       |            |
       +-----+------+
             |
@@ -86,6 +94,8 @@ Note: The generator overwrites the existing sample CSV file.
 
 Detection rules and thresholds are documented in
 `docs/DNS_DETECTION_RULES.md`.
+Risk classification and alert prioritization are documented in
+`docs/RISK_CLASSIFICATION.md`.
 
 ## Test Data
 
@@ -110,7 +120,8 @@ No real network traffic or personal information is included.
 - Only CSV input is supported.
 - No live network monitoring.
 - No PCAP support.
-- Statistical analysis does not yet classify threats.
+- Risk classification is heuristic and does not confirm attacks.
+- Risk scores are not probabilities or confidence percentages.
 - Input validation and error handling are limited.
 - The current dataset represents simplified network traffic.
 
@@ -122,7 +133,8 @@ No real network traffic or personal information is included.
 - [x] DNS query analysis
 - [x] Shannon entropy
 - [x] Synthetic data generator
-- [ ] DNS anomaly classification
+- [x] DNS anomaly classification
+- [x] Heuristic risk classification and security alerts
 - [ ] Network intrusion detection rules
 - [ ] Configurable detection settings
 - [ ] PCAP support
