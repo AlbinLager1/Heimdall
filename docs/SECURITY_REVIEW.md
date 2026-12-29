@@ -180,3 +180,122 @@ No penetration testing, comprehensive secret scanning, or resource exhaustion te
 The security review established a structured foundation for improving Heimdall's security, reliability, and detection capabilities.
 
 Identified findings will be addressed through controlled development, regression testing, human code review, and the GitHub pull request workflow.
+
+## 8. Security Remediation Follow-up
+
+Follow-up date: 2026-12-29
+
+This section records improvements implemented after
+the original security review on 2026-12-26.
+
+The original findings are preserved to document
+the development and remediation process.
+
+| Finding | Current status | Related work |
+|---|---|---|
+| F1 - Unbounded CSV ingestion | Open | Future improvement |
+| F2 - Missing input validation | Partially mitigated | Issues #8, #9, #7 |
+| F3 - Unsafe terminal output | Partially mitigated | Issues #5, #6, #7 |
+| F4 - Incomplete exception handling | Partially mitigated | Issues #2, #9, #6, #7 |
+| F5 - Sensitive telemetry exposure | Controlled for synthetic data | Data handling policy |
+| F6 - DNS detection limitations | Partially mitigated | Issues #5, #6 |
+
+### Implemented Security Improvements
+
+- Protocol and DNS identifier normalization.
+- Rejection of empty and header-only input.
+- Environment and module interface validation.
+- Regular-file checks before and after opening input.
+- Controlled handling of expected input errors.
+- UTF-8 input handling.
+- Terminal-safe DNS and security alert output.
+- Validation of anomaly findings and risk scores.
+- Protection against duplicate-rule score inflation.
+- Deterministic regression testing.
+- Automated static security analysis.
+- Automated repository history secret scanning.
+
+### Automated Security Verification
+
+The GitHub Actions security pipeline introduced
+through Issue #18 includes:
+
+| Security control | Verified PR result |
+|---|---|
+| Bandit | PASS |
+| Semgrep | PASS |
+| Gitleaks | PASS |
+| Regression tests | PASS |
+
+The regression suite contains 123 test methods.
+
+Five Bandit B311 findings were reviewed and accepted
+within the synthetic sample generator.
+
+The acceptance is limited to five specific lines
+and one specific Bandit rule identifier.
+
+No global B311 suppression or generator exclusion
+was introduced.
+
+See [CI Security](CI_SECURITY.md) for the complete
+risk acceptance and verification details.
+
+### Repository Protection
+
+The repository uses an active GitHub ruleset named
+`Protect main` to protect the default branch.
+
+Implemented controls include:
+
+- Mandatory pull requests.
+- Four required automated security and test checks.
+- Up-to-date branch requirements before merging.
+- Linear commit history.
+- Force push protection.
+- Branch deletion protection.
+- Empty bypass list.
+
+These controls provide technical enforcement of
+the repository's automated verification process.
+
+Human review remains an essential part of the
+development workflow.
+
+Repository protection complements the existing
+AI agent isolation, least-privilege permissions,
+regression testing and automated security analysis.
+
+The ruleset configuration has been reviewed.
+Merge enforcement must be verified through a
+pull request.
+
+### Remaining Security Limitations
+
+- CSV input size and record count are not bounded.
+- Comprehensive CSV schema validation is missing.
+- Terminal escaping does not cover every possible
+  untrusted output field.
+- File checks do not completely eliminate TOCTOU races.
+- Unexpected programming errors may produce tracebacks.
+- Real network telemetry may contain sensitive data.
+- Detection thresholds can produce false positives
+  and false negatives.
+- DNS query counts are dataset-wide rather than
+  time-based.
+- Detection does not correlate events by source IP.
+
+### Conclusion
+
+Heimdall's security and reliability have improved
+through controlled development, human code review,
+regression testing and automated security checks.
+
+Remaining findings are documented rather than
+hidden or incorrectly classified as resolved.
+
+Passing tests and security scans do not guarantee
+that the application is free from vulnerabilities.
+
+This follow-up is a remediation summary, not a
+complete independent security audit.

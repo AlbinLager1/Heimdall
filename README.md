@@ -4,223 +4,306 @@
 
 **Author:** Albin Lager  
 **Version:** 0.1.0 (MVP)  
-**Language:** Python  
-**Environment:** Kali Linux / VS Code  
-**Course:** Applied Scripting
+**Course:** Applied Scripting\
+**Language:** Python 3.11+\
+**Development environment:** Kali Linux / VS Code
 
 ## Overview
 
-Heimdall is a modular network traffic analysis tool designed
-to support the detection of suspicious network activity.
+Heimdall is an educational, modular network traffic analysis and DNS anomaly detection tool. It processes CSV records, calculates network and DNS statistics, identifies suspicious DNS patterns, and prioritizes findings through heuristic risk scoring.
 
-The long-term goal is to develop a Network Intrusion
-Detection System (NIDS) with an integrated DNS Anomaly
-Detector.
+The project is inspired by network intrusion detection systems (NIDS) and DNS-based threat detection. It is intended for cybersecurity students and developers exploring explainable, rule-based detection and secure AI-assisted software development. It is an offline analysis tool, not a production-ready NIDS.
 
-The current MVP focuses on network statistics and
-statistical analysis of DNS queries.
+## Features
 
-## Current Features
-
-- CSV-based network traffic analysis
-- Protocol distribution
-- Unique source and destination IP statistics
-- DNS query frequency analysis
-- Domain length analysis
-- Shannon entropy calculation
-- Rule-based DNS anomaly indicators with explanations
-- Heuristic DNS risk scoring and prioritized security alerts
-- Reproducible synthetic test data
-- Terminal-based analysis report
-
-## Project Structure
-
-    Heimdall/
-    ├── main.py
-    ├── environment_validator.py
-    ├── normalization.py
-    ├── network_analyzer.py
-    ├── dns_analyzer.py
-    ├── dns_anomaly_detector.py
-    ├── risk_classifier.py
-    ├── generate_sample.py
-    ├── docs/
-    │   ├── DNS_DETECTION_RULES.md
-    │   └── RISK_CLASSIFICATION.md
-    ├── tests/
-    ├── samples/
-    │   └── network_data.csv
-    ├── README.md
-    └── .gitignore
-
-## System Requirements
-
-- Python 3.11 or newer.
-- The required project modules `network_analyzer`, `dns_analyzer`,
-  `dns_anomaly_detector`, and `risk_classifier` must be present and
-  provide the expected interfaces.
-- A readable, UTF-8 encoded regular CSV input file at
-  `samples/network_data.csv`, resolved relative to `main.py`.
-- No third-party Python packages and no external dependencies.
-- No root or administrator privileges.
-- No network-access requirement and no system setting changes.
-
-Startup validates the Python version, imports and validates the
-required project modules and interfaces, and checks the input path.
-Input checks reduce blocking risks from special files, but a
-time-of-check/time-of-use race between the preliminary path check and
-opening the file cannot be eliminated completely. The opened file is
-checked again with `fstat()`. Symbolic links to readable regular files
-are accepted.
-
-`main.py` resolves the input relative to its own location, so it can
-be launched from any working directory.
-
-## Exit Codes
-
-| Code | Meaning |
-|---|---|
-| 0 | Analysis completed successfully. |
-| 1 | Input was missing, unreadable, not a regular file, invalid UTF-8, or empty; or a handled analysis failure occurred. |
-| 2 | Startup validation failed because of an unsupported Python version, a missing or invalid project module/interface, or a missing `environment_validator.py`. |
-
-Startup and input error messages are written to standard error.
-Terminal control characters in error output are escaped.
-
-Handled failures cover the specific environment and input conditions
-listed above. Unexpected programming defects are not broadly caught
-and may still produce a traceback. CSV schema validation, malformed
-CSV handling, and all unexpected analysis failures are not covered by
-this startup validation.
+- CSV-based network traffic analysis and protocol distribution.
+- Unique source and destination IP statistics.
+- Protocol and DNS identifier normalization.
+- DNS query frequency, domain length and Shannon entropy analysis.
+- Four explainable DNS anomaly detection rules.
+- LOW, MEDIUM and HIGH security alerts with risk scores and recommendations.
+- Startup validation, controlled error handling and terminal output escaping in DNS and alert sections.
+- Command-line help and version flags.
+- Deterministic synthetic test data and automated regression tests.
+- Controlled AI-assisted development and automated CI security scanning.
 
 ## Architecture
 
-    Startup Validation
-    (Python version, modules, interfaces)
-            |
-    Input File Checks
-            |
-    Network Data (CSV)
-            |
-       CSV Parser
-            |
-      +-----+------+
-      |            |
-    Network       DNS
-    Analyzer      Analyzer
-      |            |
-      |     DNS Anomaly
-      |      Detector
-      |            |
-      |      Risk Classifier
-      |            |
-      +-----+------+
-            |
-      Analysis Report
+```mermaid
+flowchart TD
+    A[Command-line arguments] --> B[Environment validation]
+    B --> C[Input file checks and CSV parsing]
+    C --> D[Network analyzer]
+    C --> E[DNS analyzer]
+    N[Normalization helpers] -.-> D
+    N -.-> E
+    E --> F[DNS anomaly detector]
+    F --> G[Risk classifier]
+    D --> H[Terminal report]
+    E --> H
+    F --> H
+    G --> H
+```
 
-## Installation
+## Project Structure
 
-    git clone https://github.com/AlbinLager1/Heimdall.git
-    cd Heimdall
+```text
+Heimdall/
+├── .github/workflows/security.yml
+├── .opencode/skills/
+│   ├── issue-analysis/SKILL.md
+│   ├── security-review/SKILL.md
+│   └── test-validation/SKILL.md
+├── docs/
+│   ├── AI_INTEGRATION.md
+│   ├── CI_SECURITY.md
+│   ├── DNS_DETECTION_RULES.md
+│   ├── RISK_CLASSIFICATION.md
+│   └── SECURITY_REVIEW.md
+├── samples/network_data.csv
+├── tests/
+├── AGENTS.md
+├── VISION.md
+├── main.py
+├── environment_validator.py
+├── normalization.py
+├── network_analyzer.py
+├── dns_analyzer.py
+├── dns_anomaly_detector.py
+├── risk_classifier.py
+├── generate_sample.py
+├── README.md
+└── .gitignore
+```
 
-## Usage
+## Installation and Usage
 
-Run the analysis:
+Requirements: Python 3.11 or newer, the complete project modules, and a readable UTF-8 regular CSV file at `samples/network_data.csv`. The application requires no third-party packages, administrator privileges, network access or system setting changes. Git and network access are needed for cloning.
 
-    python3 main.py
+```bash
+git clone https://github.com/AlbinLager1/Heimdall.git
+cd Heimdall
+python3 main.py
+```
 
-Generate a new synthetic dataset:
+```bash
+python3 main.py --help
+python3 main.py --version
+```
 
-    python3 generate_sample.py
+The input path is resolved relative to `main.py`, not the current working directory. Generate a new synthetic dataset with:
 
-Run automated tests:
+```bash
+python3 generate_sample.py
+```
 
-    python3 -m unittest discover -s tests -v
+**Warning:** The generator overwrites `samples/network_data.csv`.
 
-Note: The generator overwrites the existing sample CSV file.
+### Exit Codes
 
-Detection rules and thresholds are documented in
-`docs/DNS_DETECTION_RULES.md`.
-Risk classification and alert prioritization are documented in
-`docs/RISK_CLASSIFICATION.md`.
+| Code | Meaning |
+|---|---|
+| 0 | Successful analysis, help or version output. |
+| 1 | Handled input or classification failure. |
+| 2 | Startup validation failure or invalid command-line arguments. |
+
+Handled input errors include missing, unreadable, non-regular, invalid-UTF-8, empty and header-only files. Error messages are written to stderr. Unexpected programming errors and malformed CSV content are not comprehensively handled.
+
+## DNS Anomaly Detection
+
+| Rule | Default threshold | Risk points |
+|---|---|---:|
+| High first-label entropy | Entropy >= 3.5 bits/character and first-label length >= 8 | 35 |
+| Long domain | Domain length >= 50 characters | 15 |
+| Long label | Longest label >= 30 characters | 25 |
+| High query count | Dataset-wide count >= 50 | 25 |
+
+Shannon entropy measures the diversity of characters in the first DNS label. Query frequency is measured across the dataset, not per time window or source IP. Each rule provides an explanation of the observed indicator.
+
+## Risk Classification
+
+Triggered rule weights are summed per flagged domain, with duplicate rule IDs counted once and scores capped at 100.
+
+| Score | Severity |
+|---|---|
+| 0 | NONE (no alert) |
+| 1–24 | LOW |
+| 25–49 | MEDIUM |
+| 50–100 | HIGH |
+
+Alerts preserve evidence and provide recommendations for investigation. Scores are heuristic prioritization points, not probabilities or proof of compromise.
+
+## Test Data and Verification
+
+The included dataset contains 1,000 synthetic network records using documentation IP ranges and reserved example domains.
+
+| Protocol | Records |
+|---|---:|
+| TCP | 450 |
+| DNS | 300 |
+| UDP | 200 |
+| ICMP | 50 |
+| Total | 1000 |
+
+The normal dataset produced no DNS anomalies or security alerts in manual verification. A separate synthetic anomaly scenario containing 123 records produced five flagged domains, eight triggered rules and five alerts: one LOW, three MEDIUM and one HIGH.
+
+Run the regression suite:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The verified development baseline contains **123 passing regression tests**, covering analyzers, normalization, entropy, anomaly detection, risk classification, startup validation and error handling. Test count is not a measurement of code coverage.
+
+## AI-Assisted Development
+
+OpenCode with DeepSeek was used for issue analysis, controlled implementation, security review, regression test design and documentation. AI assists development; it is not part of the runtime detection engine.
+
+The agent operates under a dedicated Linux account in a separate repository clone. Filesystem permissions and restricted tools limit access and shell execution. The agent is not authorized to commit, push or merge changes, and no GitHub credentials are provided to it.
+
+Three project-specific Agent Skills support the workflow:
+
+| Skill | Responsibility |
+|---|---|
+| issue-analysis | Root-cause analysis and minimal solution proposals. |
+| security-review | Identification and assessment of security weaknesses. |
+| test-validation | Reproducible regression test design and validation. |
+
+```mermaid
+flowchart LR
+    A[GitHub issue] --> B[AI read-only analysis]
+    B --> C[Human approval]
+    C --> D[Scoped implementation]
+    D --> E[Human review and tests]
+    E --> F[Human commit and PR]
+    F --> G[CI checks]
+    G --> H[Human merge decision]
+```
+
+The developer remains responsible for all final decisions. AI-generated suggestions and test claims require independent verification. See [AI integration](docs/AI_INTEGRATION.md) and [agent instructions](AGENTS.md).
 
 ## Automated Security Checks
 
-Pull requests targeting `main` run an automated GitHub Actions security
-pipeline with four independent jobs:
+Pull requests targeting `main` run four independent GitHub Actions jobs:
 
-- Bandit Python static security analysis.
-- Gitleaks repository history secret scanning.
-- Semgrep Community Edition static analysis.
-- Existing unittest regression suite.
+- Bandit: Python static security analysis.
+- Gitleaks: repository history secret scanning.
+- Semgrep Community Edition: static security analysis.
+- Python 3.11: unittest regression suite.
 
-The workflow uses read-only repository permissions, no repository secrets,
-pinned tool versions, and immutable commit SHA pins for external actions.
-Successful checks do not enforce merge restrictions without repository rules
-or branch protection.
+The workflow uses read-only repository permissions, no repository
+secrets, pinned tool versions, and immutable commit SHA pins for
+external actions.
 
-See `docs/CI_SECURITY.md` for scan scope, version pins, verification
-procedures, the controlled failure demonstration, and limitations.
+The default branch is protected by an active GitHub repository
+ruleset named `Protect main`.
 
-## Test Data
+The ruleset requires:
 
-The included dataset contains 1,000 synthetic network
-records.
+- Pull requests before merging.
+- All four GitHub Actions security checks to pass.
+- Branches to be up to date before merging.
+- Linear commit history.
+- Protection against force pushes and branch deletion.
 
-| Protocol | Records |
-|----------|---------|
-| TCP      | 450     |
-| DNS      | 300     |
-| UDP      | 200     |
-| ICMP     | 50      |
-| Total    | 1000    |
+The ruleset has an empty bypass list.
 
-All IP addresses and domain names are intended for
-documentation and testing.
+Human review remains part of the development workflow.
+Passing automated checks does not guarantee that the code
+is free from vulnerabilities.
 
-No real network traffic or personal information is included.
+The first security pipeline run reported five Bandit B311 findings in the synthetic data generator. Human review accepted these specific uses of non-cryptographic randomness because they generate reproducible, non-secret test data. Five line-specific B311 annotations were documented without globally disabling the rule. Generated datasets were verified to be identical before and after the change. All four CI jobs subsequently passed on PR #19.
 
-## Current Limitations
+See [CI security documentation](docs/CI_SECURITY.md) for scan scope, version pins, risk acceptance and limitations.
 
-- Only CSV input is supported.
-- No live network monitoring.
-- No PCAP support.
-- Risk classification is heuristic and does not confirm attacks.
-- Risk scores are not probabilities or confidence percentages.
-- Input validation and error handling are limited.
-- The current dataset represents simplified network traffic.
+## Security and Limitations
+
+- Offline CSV analysis only; no live capture or PCAP support.
+- Heuristic DNS rules can produce false positives and false negatives.
+- No source-IP or time-window correlation in DNS detection.
+- CSV ingestion is unbounded and schema validation remains incomplete.
+- Startup checks reject detected special files and revalidate the opened descriptor, but do not eliminate TOCTOU races. Symlinks to regular files are accepted.
+- Terminal escaping is not comprehensive across every possible output field.
+- Use only synthetic or explicitly authorized network data; real telemetry may be sensitive.
+- AI reviews, automated tests and static scanners do not guarantee security.
+
+## Documentation
+
+- [Project vision](VISION.md)
+- [Agent instructions](AGENTS.md)
+- [AI integration](docs/AI_INTEGRATION.md)
+- [Security review](docs/SECURITY_REVIEW.md)
+- [DNS detection rules](docs/DNS_DETECTION_RULES.md)
+- [Risk classification](docs/RISK_CLASSIFICATION.md)
+- [CI security](docs/CI_SECURITY.md)
 
 ## Roadmap
 
-- [x] Modular project structure
-- [x] CSV data parser
-- [x] Network traffic statistics
-- [x] DNS query analysis
-- [x] Shannon entropy
-- [x] Synthetic data generator
-- [x] DNS anomaly classification
-- [x] Heuristic risk classification and security alerts
-- [ ] Network intrusion detection rules
-- [ ] Configurable detection settings
-- [ ] PCAP support
+- [x] Modular CSV-based network and DNS analysis
+- [x] Synthetic data generation and Shannon entropy
+- [x] DNS anomaly detection and heuristic risk classification
+- [x] CLI help and version flags
+- [x] Startup validation and controlled input error handling
+- [x] Regression testing and automated CI security checks
+- [x] Controlled AI-assisted development and Agent Skills
+- [ ] Comprehensive CSV schema validation and bounded ingestion
+- [ ] Additional network intrusion detection rules
+- [ ] Configurable detection settings through the CLI
+- [ ] PCAP support and live monitoring
 - [ ] JSON report export
-- [ ] Automated testing
 
 ## Peer Review
 
-Feedback is welcome through GitHub Issues.
+Peer contributions are reviewed and tested through GitHub pull requests. The help and version flags were contributed through PR #16. Feedback is welcome through GitHub Issues; include reproduction steps, expected behavior, actual behavior and a suggested improvement if available.
 
-Please include:
+## Demonstration and Verification
 
-- Description of the issue
-- Steps to reproduce
-- Expected behaviour
-- Actual behaviour
-- Suggested improvement (optional)
+### Normal Traffic Analysis
+
+Analysis of 1,000 synthetic network records without
+triggering DNS anomalies or security alerts.
+
+![Normal traffic analysis](docs/screenshots/normal-analysis.png)
+
+### DNS Anomaly Detection and Security Alerts
+
+Synthetic anomalous DNS traffic demonstrating rule-based
+detection and LOW, MEDIUM and HIGH risk classification.
+
+![Security alerts](docs/screenshots/security-alerts.png)
+
+### Automated Regression Testing
+
+The regression suite contains 123 automated tests.
+
+![Regression tests](docs/screenshots/regression-tests.png)
+
+### Automated Security Pipeline
+
+All four GitHub Actions security and testing jobs passed.
+
+![Successful security pipeline](docs/screenshots/ci-pipeline-pass.png)
+
+The initial pipeline detected five Bandit B311 findings.
+These were individually reviewed and documented before
+applying narrowly scoped risk acceptance annotations.
+
+![Initial pipeline failure](docs/screenshots/ci-pipeline-fail.png)
+
+### Branch Protection
+
+The main branch is protected by mandatory pull requests
+and required security status checks.
+
+![Branch protection](docs/screenshots/branch-protection.png)
+
+### Additional Verification Evidence
+
+- [AI agent isolation](docs/screenshots/agent-isolation.png)
+- [AI-assisted development](docs/screenshots/ai-workflow.png)
+- [Peer review](docs/screenshots/peer-review.png)
+- [Startup validation](docs/screenshots/startup-validation.png)
 
 ## Disclaimer
 
-Heimdall is an educational cybersecurity project under
-active development. It is not intended to replace
-production-grade intrusion detection systems.
-
+Heimdall is an educational cybersecurity project. It is not intended to replace production-grade intrusion detection systems.

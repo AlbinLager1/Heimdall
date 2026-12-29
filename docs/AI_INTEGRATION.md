@@ -40,7 +40,7 @@ The environment is designed around the following security principles:
 | Restricted shell execution | Prevents autonomous command execution through the shell tool |
 | Controlled file editing | Requires human approval for code changes |
 | No GitHub credentials provided to the agent | Limits authenticated repository operations |
-| Protected main branch | Requires changes to follow the pull request workflow |
+| Human-controlled PR workflow | Changes are reviewed and tested before merging into main |
 | Squash merging | Maintains a clean and linear main branch history |
 | Human code review | Ensures AI-generated changes are reviewed before publication |
 
@@ -155,3 +155,103 @@ Only synthetic or explicitly authorized network data should be used.
 ## 10. Conclusion
 
 The AI integration demonstrates how AI-assisted development can be combined with cybersecurity principles, controlled permissions, human oversight, automated testing, and structured Git workflows.
+
+## 11. Development Follow-up
+
+Following the initial AI integration, the controlled
+development workflow was applied throughout the project.
+
+| Issue | Development contribution |
+|---|---|
+| #2 | Missing input file handling |
+| #8 | Protocol and DNS identifier normalization |
+| #9 | Empty CSV input validation |
+| #10 | Core analyzer regression tests |
+| #5 | DNS anomaly detection |
+| #6 | Risk classification and security alerts |
+| #7 | Environment validation and startup checks |
+| #18 | Automated CI security pipeline |
+
+### Human Review and Corrections
+
+The developer actively reviewed AI-generated proposals
+and implementations rather than accepting them blindly.
+
+Examples of human-review refinements include:
+
+- Correct handling of trailing DNS root dots.
+- Detection of whitespace-only CSV input.
+- Additional analyzer edge-case regression tests.
+- Deterministic test data using reserved domains.
+- Terminal control-character escaping.
+- Duplicate-rule protection in risk scoring.
+- Strict validation of severity configuration.
+- Correction of an invalid OSError constructor in a test.
+- Narrow, documented acceptance of five Bandit B311
+  findings in the synthetic data generator.
+
+These examples demonstrate that AI-generated code
+requires independent technical verification.
+
+### Regression Test Development
+
+| Development stage | Passing tests |
+|---|---:|
+| Issue #8 | 19 |
+| Issue #9 | 26 |
+| Issue #10 | 42 |
+| Issue #5 | 72 |
+| Issue #6 | 100 |
+| Issue #7 | 123 |
+
+The tests were manually executed and verified by the
+human developer.
+
+Test counts represent regression test methods,
+not percentage-based source code coverage.
+
+### Continuous Integration
+
+GitHub Actions provides four automated checks:
+
+- Bandit static security analysis.
+- Semgrep static security analysis.
+- Gitleaks secret scanning.
+- Python unittest regression testing.
+
+The initial security pipeline identified five B311
+findings in the synthetic data generator.
+
+Following human review, five narrowly scoped and
+documented annotations were approved. The generator's
+behavior and deterministic output were preserved.
+
+All four CI jobs subsequently passed.
+
+See [CI Security](CI_SECURITY.md) for the detailed
+security review, verification and risk acceptance.
+
+### Peer Collaboration
+
+Pull request #16 introduced the --help and --version
+command-line flags through a classmate's contribution.
+
+The contribution was reviewed and manually tested
+against the latest project version before merging.
+
+All 123 existing regression tests were preserved.
+
+### Final Responsibility
+
+The human developer remains responsible for:
+
+- Selecting and prioritizing issues.
+- Approving proposed implementations.
+- Reviewing code changes.
+- Executing and interpreting tests.
+- Evaluating security findings.
+- Accepting or rejecting risks.
+- Committing, pushing and merging changes.
+
+The AI agent remains a development assistant,
+not an autonomous repository maintainer.
