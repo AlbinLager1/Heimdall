@@ -258,11 +258,35 @@ change rather than silently ignoring it.
 
 ## 8. Merge restrictions
 
-Successful CI checks do not by themselves prevent merging. To enforce the
-pipeline, repository rules or branch protection must be configured by the
-human maintainer to require the relevant `security.yml` jobs as status checks
-on pull requests targeting `main`. The workflow does not and cannot change
-repository settings.
+The default branch is protected by an active GitHub
+repository ruleset named `Protect main`.
+
+The ruleset is configured to enforce:
+
+- Pull requests before merging into main.
+- Required Bandit static security analysis.
+- Required Gitleaks secret scanning.
+- Required Semgrep static security analysis.
+- Required regression tests on Python 3.11.
+- Branches must be up to date before merging.
+- Linear commit history.
+- Protection against force pushes.
+- Protection against branch deletion.
+
+All four required status checks use GitHub Actions
+as their expected source.
+
+The ruleset has an empty bypass list.
+
+The repository owner manages these settings manually.
+The CI workflow cannot modify repository rules.
+
+Human code review remains part of the development
+process but independent reviewer approval is not
+required by this ruleset.
+
+Passing automated checks does not guarantee that
+the code is free from vulnerabilities.
 
 ## 9. Controlled failure demonstration
 
@@ -326,8 +350,10 @@ have been run until the human verifies them.
    referenced.
 6. Verify the implementation PR results and, after baseline is understood,
    perform the controlled failure demonstration in Section 9.
-7. Optionally configure repository rules or branch protection to require the
-   workflow checks before merge.
+7. Verify that the active `Protect main` ruleset requires
+   all four GitHub Actions status checks to pass before
+   merging and requires branches to be up to date.
+   Confirm that the bypass list remains empty.
 
 ## 11. Private repository compatibility
 
@@ -370,5 +396,8 @@ have been run until the human verifies them.
 - Action SHAs and tool versions require manual review and updates.
 - No dependency vulnerability scanner (SCA) is included in this pipeline.
 - The pipeline runs tests on Python 3.11 only.
-- Branch protection or rulesets must be configured separately to enforce the
-  checks.
+- Merge enforcement depends on the active `Protect main`
+  repository ruleset remaining correctly configured.
+  Repository administrators can modify these settings.
+- Required status checks do not replace human code review
+  or guarantee the absence of security vulnerabilities.

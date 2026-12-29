@@ -1,80 +1,115 @@
-
 # Heimdall - Project Vision
 
 Author: Albin Lager
-Course: Applied Script
+Course: Applied Scripting
 
 ## Purpose
 
-Heimdall is a modular network traffic analysis
-and anomaly detection tool designed to identify
-potentially suspicious network activity.
+Heimdall is a modular network traffic analysis and DNS
+anomaly detection tool designed to identify potentially
+suspicious network activity.
 
 The project demonstrates practical cybersecurity,
-Python scripting and controlled AI-assisted
-software development.
+Python scripting, secure software development and
+controlled AI-assisted development.
 
-## Current Version - v0.1
+## Target Audience
+
+- Cybersecurity students.
+- IT and network security learners.
+- Developers exploring network threat detection.
+- Security analysts working with synthetic or authorized
+  network datasets.
+
+## Current Version - v0.1.0
 
 Implemented features:
 
 - CSV network traffic parsing.
 - Network traffic statistics.
 - Protocol distribution.
-- DNS query analysis.
+- DNS query frequency analysis.
 - Domain length analysis.
 - Shannon entropy calculation.
-- Synthetic network traffic generation.
-
-## Target Version - v1.0
-
-Planned features:
-
-- DNS anomaly detection.
-- High-entropy DNS label detection.
-- Suspicious domain length detection.
-- Abnormal DNS query frequency detection.
-- Basic network intrusion detection.
-- Risk classification.
-- Security alerts with explanations.
-- Command-line arguments.
-- Robust input validation and error handling.
-- Automated testing.
-- Project documentation.
+- Rule-based DNS anomaly detection.
+- Heuristic risk classification.
+- Prioritized security alerts with explanations.
+- Command-line help and version flags.
+- Environment and startup validation.
+- Controlled input error handling.
+- Reproducible synthetic network traffic generation.
+- 123 automated regression tests.
+- Automated GitHub Actions security pipeline.
+- Controlled AI-assisted development with Agent Skills.
 
 ## Architecture
 
-The project should remain modular, separating
-input processing, network analysis, DNS analysis,
-threat detection and reporting.
+The project maintains a modular architecture separating:
+
+- Environment validation.
+- Input processing.
+- Data normalization.
+- Network analysis.
+- DNS analysis.
+- Anomaly detection.
+- Risk classification.
+- Reporting.
 
 ## AI Integration
 
-AI is used to assist with:
+AI supports the development process through:
 
-- Issue analysis.
+- Issue identification and analysis.
 - Code review.
 - Bug fixes.
 - Feature development.
-- Test design.
-- Documentation.
+- Regression test design.
+- Security reviews.
+- Technical documentation.
 
-All AI-generated suggestions must be reviewed
-and verified by the human developer.
+All AI-generated changes require human review,
+approval and independent verification.
+
+AI is not part of the runtime detection engine.
+
+## Security Principles
+
+- Least Privilege.
+- Separation of Privileges.
+- Defense in Depth.
+- Human-in-the-Loop.
+- Secure development practices.
+- Reproducible testing.
+
+## Future Development
+
+The long-term goal is to develop Heimdall into a more
+comprehensive Network Intrusion Detection System (NIDS).
+
+Potential future improvements:
+
+- Additional network intrusion detection rules.
+- PCAP file support.
+- Live packet capture.
+- Source-IP and time-window correlation.
+- Advanced statistical anomaly detection.
+- Configurable detection settings through the CLI.
+- Comprehensive CSV schema validation.
+- Bounded and streaming input processing.
+- JSON report export.
+- Graphical visualization.
+- Machine learning-based detection.
 
 ## Limitations
 
 Anomalies are indicators of potentially suspicious
 activity, not definitive evidence of an attack.
 
+Risk scores are heuristic prioritization points,
+not probabilities or confidence percentages.
+
 Heimdall is an educational security analysis tool,
 not a production-ready intrusion detection system.
 
-## Optional Future Features
-
-- PCAP file support.
-- Live packet capture.
-- Advanced statistical anomaly detection.
-- Machine learning.
-- Graphical visualization.
-- Automated secret scanning with Gitleaks.
+Only synthetic or explicitly authorized network
+data should be processed.
