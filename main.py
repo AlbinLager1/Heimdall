@@ -25,10 +25,26 @@ else:
 
 
 INPUT_FILE = "samples/network_data.csv"
+REQUIRED_COLUMNS = (
+    "timestamp",
+    "src_ip",
+    "dst_ip",
+    "protocol",
+    "dst_port",
+    "dns_query",
+)
 
 
 class InputFileError(Exception):
     """Raised when the input path is not a regular file."""
+
+
+class CsvValidationError(Exception):
+    """Raised when input does not conform to the supported CSV schema.
+
+    Messages are generated from fixed descriptions and schema names so that
+    untrusted CSV content is not included.
+    """
 
 
 def analyze_network(*args, **kwargs):
@@ -87,10 +103,68 @@ def _ensure_regular_input_path(filename):
         raise InputFileError("Input path is not a regular file")
 
 
+def _validate_csv_header(header):
+    missing = [name for name in REQUIRED_COLUMNS if name not in header]
+    if missing:
+        raise CsvValidationError(
+            "CSV header is missing required columns: " + ", ".join(missing)
+        )
+
+    if len(set(header)) != len(header):
+        raise CsvValidationError("CSV header contains duplicate column names")
+
+    unexpected = [name for name in header if name not in REQUIRED_COLUMNS]
+    if unexpected:
+        raise CsvValidationError(
+            "CSV header contains unexpected columns; expected the six "
+            "documented Heimdall columns"
+        )
+
+
+def _validate_csv_record(
+    header,
+    record,
+    record_number,
+    normalize_protocol,
+    normalize_domain,
+):
+    expected_fields = len(header)
+    if len(record) < expected_fields:
+        raise CsvValidationError(
+            f"CSV record {record_number} has too few fields; "
+            f"expected {expected_fields}"
+        )
+    if len(record) > expected_fields:
+        raise CsvValidationError(
+            f"CSV record {record_number} has too many fields; "
+            f"expected {expected_fields}"
+        )
+
+    packet = dict(zip(header, record))
+
+    for field in ("protocol", "src_ip", "dst_ip"):
+        if not packet[field].strip():
+            raise CsvValidationError(
+                f"CSV record {record_number} has an empty required field: "
+                f"{field}"
+            )
+
+    if (
+        normalize_protocol(packet["protocol"]) == "DNS"
+        and not normalize_domain(packet["dns_query"])
+    ):
+        raise CsvValidationError(
+            f"CSV record {record_number} has a DNS protocol but no usable "
+            "DNS query"
+        )
+
+    return packet
+
+
 def load_data(filename):
     _ensure_regular_input_path(filename)
 
-    with open(filename, "r", encoding="utf-8") as file:
+    with open(filename, "r", encoding="utf-8", newline="") as file:
         file_mode = os.fstat(file.fileno()).st_mode
         if not stat.S_ISREG(file_mode):
             raise InputFileError("Input is not a regular file")
@@ -99,7 +173,52 @@ def load_data(filename):
             return []
 
         file.seek(0)
-        return list(csv.DictReader(file))
+
+        from normalization import normalize_domain, normalize_protocol
+
+        reader = csv.reader(file, strict=True)
+        try:
+            header = next(reader, None)
+        except csv.Error:
+            raise CsvValidationError(
+                "CSV header could not be parsed as valid CSV"
+            ) from None
+
+        if header is None:
+            return []
+
+        _validate_csv_header(header)
+
+        packets = []
+        record_number = 0
+
+        while True:
+            try:
+                record = next(reader)
+            except StopIteration:
+                break
+            except csv.Error:
+                raise CsvValidationError(
+                    f"CSV record {record_number + 1} could not be parsed "
+                    "as valid CSV"
+                ) from None
+
+            if not record:
+                continue
+
+            record_number += 1
+            packets.append(
+                _validate_csv_record(
+                    header,
+                    record,
+                    record_number,
+                    normalize_protocol,
+                    normalize_domain,
+                )
+            )
+
+        return packets
+
 
 def parse_arguments():
     """ Function to read command-line flags."""
@@ -150,6 +269,8 @@ def main():
         return _report_input_error(
             "is not a regular file; provide a readable regular file"
         )
+    except CsvValidationError as error:
+        return _report_input_error(str(error))
     except UnicodeDecodeError:
         return _report_input_error(
             "is not valid UTF-8 text; provide a UTF-8 encoded CSV file"

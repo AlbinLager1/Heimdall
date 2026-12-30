@@ -17,6 +17,7 @@ The project is inspired by network intrusion detection systems (NIDS) and DNS-ba
 ## Features
 
 - CSV-based network traffic analysis and protocol distribution.
+- Mandatory structural CSV validation and controlled malformed-input rejection.
 - Unique source and destination IP statistics.
 - Protocol and DNS identifier normalization.
 - DNS query frequency, domain length and Shannon entropy analysis.
@@ -107,7 +108,7 @@ python3 generate_sample.py
 | 1 | Handled input or classification failure. |
 | 2 | Startup validation failure or invalid command-line arguments. |
 
-Handled input errors include missing, unreadable, non-regular, invalid-UTF-8, empty and header-only files. Error messages are written to stderr. Unexpected programming errors and malformed CSV content are not comprehensively handled.
+Handled input errors include missing, unreadable, non-regular, invalid-UTF-8, empty and header-only files, as well as invalid CSV headers, malformed CSV syntax, incorrect record widths and missing essential field values. Error messages are written to stderr without including raw CSV content or parser exception text. CSV parsing uses strict mode, but strict mode is not complete RFC 4180 validation. Unexpected programming errors are still not comprehensively handled.
 
 ## DNS Anomaly Detection
 
@@ -153,7 +154,7 @@ Run the regression suite:
 python3 -m unittest discover -s tests -v
 ```
 
-The verified development baseline contains **123 passing regression tests**, covering analyzers, normalization, entropy, anomaly detection, risk classification, startup validation and error handling. Test count is not a measurement of code coverage.
+The independently verified regression suite now contains **141 passing regression tests**, covering analyzers, normalization, entropy, anomaly detection, risk classification, startup validation, error handling and CSV schema validation. Before Issue #21, the verified baseline contained 123 tests. Test count is not a measurement of code coverage.
 
 ## AI-Assisted Development
 
@@ -221,7 +222,7 @@ See [CI security documentation](docs/CI_SECURITY.md) for scan scope, version pin
 - Offline CSV analysis only; no live capture or PCAP support.
 - Heuristic DNS rules can produce false positives and false negatives.
 - No source-IP or time-window correlation in DNS detection.
-- CSV ingestion is unbounded and schema validation remains incomplete.
+- CSV ingestion is unbounded. Structural schema validation is mandatory, but semantic validation of IP addresses, timestamps, ports and domain names remains incomplete.
 - Startup checks reject detected special files and revalidate the opened descriptor, but do not eliminate TOCTOU races. Symlinks to regular files are accepted.
 - Terminal escaping is not comprehensive across every possible output field.
 - Use only synthetic or explicitly authorized network data; real telemetry may be sensitive.
@@ -244,9 +245,10 @@ See [CI security documentation](docs/CI_SECURITY.md) for scan scope, version pin
 - [x] DNS anomaly detection and heuristic risk classification
 - [x] CLI help and version flags
 - [x] Startup validation and controlled input error handling
+- [x] Mandatory structural CSV schema validation and malformed-input rejection
 - [x] Regression testing and automated CI security checks
 - [x] Controlled AI-assisted development and Agent Skills
-- [ ] Comprehensive CSV schema validation and bounded ingestion
+- [ ] Semantic CSV validation and bounded ingestion
 - [ ] Additional network intrusion detection rules
 - [ ] Configurable detection settings through the CLI
 - [ ] PCAP support and live monitoring
@@ -274,7 +276,7 @@ detection and LOW, MEDIUM and HIGH risk classification.
 
 ### Automated Regression Testing
 
-The regression suite contains 123 automated tests.
+The verified regression suite before Issue #21 contained 123 automated tests.
 
 ![Regression tests](docs/screenshots/regression-tests.png)
 
