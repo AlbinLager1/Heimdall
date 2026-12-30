@@ -52,10 +52,14 @@ The application loads the entire CSV file into memory without enforcing resource
 ### F2 – Missing Input Validation
 
 **Severity:** Medium  
-**Status:** Open  
+**Status:** Partially mitigated by Issue #21
+
 **Affected components:** main.py, network_analyzer.py, dns_analyzer.py
 
-CSV headers and field values are not sufficiently validated before analysis.
+CSV headers and field values were not sufficiently validated before analysis.
+Issue #21 adds mandatory structural validation of headers, record widths,
+CSV syntax and essential field values. Semantic value validation and resource
+limits remain outside that change.
 
 **Potential impact:** Application crashes, incorrect statistics, misleading reports, and unreliable future detection results.
 
@@ -194,9 +198,9 @@ the development and remediation process.
 | Finding | Current status | Related work |
 |---|---|---|
 | F1 - Unbounded CSV ingestion | Open | Future improvement |
-| F2 - Missing input validation | Partially mitigated | Issues #8, #9, #7 |
+| F2 - Missing input validation | Partially mitigated | Issues #8, #9, #7, #21 |
 | F3 - Unsafe terminal output | Partially mitigated | Issues #5, #6, #7 |
-| F4 - Incomplete exception handling | Partially mitigated | Issues #2, #9, #6, #7 |
+| F4 - Incomplete exception handling | Partially mitigated | Issues #2, #9, #6, #7, #21 |
 | F5 - Sensitive telemetry exposure | Controlled for synthetic data | Data handling policy |
 | F6 - DNS detection limitations | Partially mitigated | Issues #5, #6 |
 
@@ -204,6 +208,8 @@ the development and remediation process.
 
 - Protocol and DNS identifier normalization.
 - Rejection of empty and header-only input.
+- Mandatory CSV header, record-width, syntax and essential-value validation.
+- Controlled rejection of malformed CSV without echoing untrusted content.
 - Environment and module interface validation.
 - Regular-file checks before and after opening input.
 - Controlled handling of expected input errors.
@@ -227,7 +233,9 @@ through Issue #18 includes:
 | Gitleaks | PASS |
 | Regression tests | PASS |
 
-The regression suite contains 123 test methods.
+The regression suite contained 123 test methods at that verification.
+Issue #21 adds schema-validation tests; the new total requires independent
+human verification.
 
 Five Bandit B311 findings were reviewed and accepted
 within the synthetic sample generator.
@@ -273,7 +281,9 @@ pull request.
 ### Remaining Security Limitations
 
 - CSV input size and record count are not bounded.
-- Comprehensive CSV schema validation is missing.
+- Structural CSV schema validation is mandatory, but semantic IP, timestamp,
+  port and domain validation remains incomplete.
+- Strict CSV parsing is not complete RFC 4180 validation.
 - Terminal escaping does not cover every possible
   untrusted output field.
 - File checks do not completely eliminate TOCTOU races.

@@ -80,18 +80,25 @@ class MainInputFileTests(unittest.TestCase):
             "timestamp,src_ip,dst_ip,protocol,dst_port,dns_query\n"
         )
 
-    def test_loader_preserves_malformed_non_whitespace_row(self):
+    def test_loader_rejects_record_with_missing_fields(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "network_data.csv"
             path.write_text(
                 "timestamp,src_ip,dst_ip,protocol,dst_port,dns_query\n"
                 "malformed-row\n",
                 encoding="utf-8",
+                newline="",
             )
 
-            packets = main.load_data(path)
+            with self.assertRaises(main.CsvValidationError) as context:
+                main.load_data(path)
 
-        self.assertEqual(len(packets), 1)
+        message = str(context.exception)
+        self.assertEqual(
+            message,
+            "CSV record 1 has too few fields; expected 6",
+        )
+        self.assertNotIn("malformed-row", message)
 
     def test_existing_input_file_still_analyzes(self):
         with tempfile.TemporaryDirectory() as temp_dir:

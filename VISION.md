@@ -37,8 +37,9 @@ Implemented features:
 - Command-line help and version flags.
 - Environment and startup validation.
 - Controlled input error handling.
+- Mandatory structural CSV schema validation and malformed-input rejection.
 - Reproducible synthetic network traffic generation.
-- 123 automated regression tests.
+- 141 automated regression tests.
 - Automated GitHub Actions security pipeline.
 - Controlled AI-assisted development with Agent Skills.
 
@@ -94,8 +95,7 @@ Potential future improvements:
 - Source-IP and time-window correlation.
 - Advanced statistical anomaly detection.
 - Configurable detection settings through the CLI.
-- Comprehensive CSV schema validation.
-- Bounded and streaming input processing.
+- Semantic CSV validation and bounded, streaming input processing.
 - JSON report export.
 - Graphical visualization.
 - Machine learning-based detection.
